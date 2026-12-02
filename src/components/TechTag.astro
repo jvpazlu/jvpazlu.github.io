@@ -1,0 +1,53 @@
+---
+import { getTech } from '../lib/tech.ts';
+
+interface Props {
+	name: string;
+	plain?: boolean;
+}
+
+const { name, plain = false } = Astro.props;
+const tech = plain ? undefined : getTech(name);
+---
+
+{
+	tech ? (
+		<span class="tech" style={`--tech: ${tech.color}`}>
+			<svg class="tech-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<path d={tech.path} />
+			</svg>
+			<span>{name}</span>
+		</span>
+	) : (
+		<span class="tech tech-unknown">{name}</span>
+	)
+}
+
+<style>
+	.tech {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35em;
+		padding: 0.1rem 0.55rem 0.1rem 0.45rem;
+		border: 1px solid color-mix(in srgb, var(--tech) 40%, var(--border));
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--tech) 10%, transparent);
+		color: color-mix(in srgb, var(--tech) 50%, var(--fg));
+		font-size: 0.75rem;
+		line-height: 1.6;
+		white-space: nowrap;
+	}
+
+	.tech-icon {
+		flex: none;
+		width: 0.9em;
+		height: 0.9em;
+		fill: var(--tech);
+	}
+
+	.tech-unknown {
+		border-color: var(--border);
+		background: transparent;
+		color: var(--muted);
+	}
+</style>

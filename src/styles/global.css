@@ -1,0 +1,107 @@
+@font-face {
+  font-family: "JBM Fallback";
+  src: local("DejaVu Sans Mono"), local("Liberation Mono"), local("Menlo"),
+    local("Consolas");
+  size-adjust: 99.66%;
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono.woff2") format("woff2");
+}
+
+:root {
+  --gutter: 24px;
+  --measure: 832px;
+  --measure-narrow: 640px;
+
+  --bg: #0b0b0b;
+  --fg: #e8e6e3;
+  --muted: #8a8a8a;
+  --link: #8b80f9;
+  --border: #242424;
+  --surface: #151515;
+
+  --font: "JetBrains Mono", "JBM Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-h2: 1.25rem;
+  --fs-h1: 2.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.25em;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 40rem) {
+  h1 {
+    font-size: 1.75rem;
+  }
+}
+
+.link-title {
+  color: var(--fg);
+  font-weight: 500;
+  text-decoration-color: color-mix(in srgb, var(--fg) 30%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.link-title:hover {
+  color: var(--link);
+  text-decoration-color: var(--link);
+}
+
+.back-link {
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+::selection {
+  background: var(--link);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}

@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import Prose from '../../components/Prose.astro';
+import TechList from '../../components/TechList.astro';
+import { render } from 'astro:content';
+import { entrySlug, formatDate, getPosts } from '../../lib/content';
+
+const base = import.meta.env.BASE_URL;
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((post) => ({
+		params: { slug: entrySlug(post) },
+		props: { post },
+	}));
+}
+
+const { post } = Astro.props;
+const { title, date, tags, book } = post.data;
+const { Content } = await render(post);
+
+const data = formatDate(date);
+const iso = date.toISOString();
+---
+
+<Base title={title}>
+	<main class="article">
+		<a class="back-link" href={`${base}blog`}>← blog</a>
+
+		<h1>{title}</h1>
+
+		<p class="meta">
+			<time datetime={iso}>{data}</time>
+			{book && <span> · {book}</span>}
+		</p>
+		<TechList items={tags} plain />
+
+		<Prose>
+			<Content />
+		</Prose>
+
+		<hr />
+		<a class="back-link" href={`${base}blog`}>← todos os posts</a>
+	</main>
+</Base>
+
+<style>
+	.article {
+		max-width: var(--measure-narrow);
+		padding-top: 3rem;
+	}
+
+	h1 {
+		margin: 0.5rem 0 0;
+	}
+
+	.meta {
+		margin: 0.75rem 0 0;
+	}
+
+	hr {
+		margin: 3rem 0 1.5rem;
+		border: none;
+		border-top: 1px solid var(--border);
+	}
+</style>

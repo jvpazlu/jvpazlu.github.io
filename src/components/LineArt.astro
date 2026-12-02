@@ -1,0 +1,144 @@
+---
+interface Props {
+	name: 'cat-coffee' | 'cat-book' | 'cat-builder';
+	class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<svg
+	class:list={['line-art', className]}
+	viewBox="0 0 160 120"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="1.5"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+	focusable="false"
+>
+	{
+		name === 'cat-coffee' && (
+			<>
+				<path class="steam" pathLength="1" d="M 50 64 C 45 58 52 52 47 44" />
+				<path class="steam steam-late" pathLength="1" d="M 130 64 C 135 58 128 52 133 44" />
+				<path d="M 42 70 L 46 104 C 46 109 50 112 55 112 L 121 112 C 126 112 130 109 130 104 L 134 70" />
+				<path d="M 134 80 C 147 80 149 95 136 99" />
+				<path d="M 42 70 H 66" />
+				<path d="M 98 70 H 134" />
+				<path d="M 62 70 C 57 63 57 52 63 46 L 61 31 L 76 41 C 79 40 83 40 86 41 L 101 31 L 99 46 C 105 52 105 63 100 70" />
+				<circle class="eye" cx="73" cy="55" r="1.5" fill="currentColor" stroke="none" />
+				<circle class="eye" cx="89" cy="55" r="1.5" fill="currentColor" stroke="none" />
+				<path d="M 79 62 L 81 63.5 L 83 62" />
+				<path d="M 67 70 V 76 C 67 79 70 80 72 79 C 74 78 75 76 75 74 V 70" />
+				<path d="M 87 70 V 74 C 87 76 88 78 90 79 C 92 80 95 79 95 76 V 70" />
+			</>
+		)
+	}
+	{
+		name === 'cat-book' && (
+			<>
+				<path d="M 46 70 H 66" />
+				<path d="M 96 70 H 116" />
+				<path d="M 46 70 V 100 L 81 104 L 116 100 V 70" />
+				<path d="M 81 80 V 104" />
+				<path d="M 54 84 H 70" />
+				<path d="M 54 89 H 66" />
+				<path d="M 86 103.4 V 112 L 88 110 L 90 112 V 103.2" />
+				<path d="M 62 70 C 57 63 57 52 63 46 L 61 31 L 76 41 C 79 40 83 40 86 41 L 101 31 L 99 46 C 105 52 105 63 100 70" />
+				<circle cx="73" cy="57" r="1.5" fill="currentColor" stroke="none" />
+				<circle cx="89" cy="57" r="1.5" fill="currentColor" stroke="none" />
+				<path d="M 79 63 L 81 64.5 L 83 63" />
+				<path d="M 67 70 V 76 C 67 79 70 80 72 79 C 74 78 75 76 75 74 V 70" />
+				<path d="M 87 70 V 74 C 87 76 88 78 90 79 C 92 80 95 79 95 76 V 70" />
+			</>
+		)
+	}
+	{
+		name === 'cat-builder' && (
+			<>
+				<path d="M 50 70 H 66" />
+				<path d="M 96 70 H 112" />
+				<path d="M 50 70 V 108 C 50 109 51 110 52 110 H 110 C 111 110 112 109 112 108 V 70" />
+				<path d="M 77.5 75 V 69 C 77.5 68 78.5 67.5 79.5 67.5 H 82.5 C 83.5 67.5 84.5 68 84.5 69 V 75 Z" />
+				<path d="M 58 87 L 60.5 89.5 L 64.5 84.5" />
+				<path d="M 70 87 H 104" />
+				<path d="M 58 95 L 60.5 97.5 L 64.5 92.5" />
+				<path d="M 70 95 H 98" />
+				<path d="M 59 101 H 64 V 106 H 59 Z" />
+				<path d="M 70 103 H 100" />
+				<path d="M 62 70 C 57 63 57 52 63 46" />
+				<path d="M 99 46 C 105 52 105 63 100 70" />
+				<path d="M 56 42 H 106 C 108 42 108 46 106 46 H 56 C 54 46 54 42 56 42 Z" />
+				<path d="M 62 42 C 62 26 100 26 100 42" />
+				<path d="M 78 30.2 V 42" />
+				<path d="M 84 30.2 V 42" />
+				<path d="M 63.1 37.7 L 61 24 L 72.7 31.1" />
+				<path d="M 98.9 37.7 L 101 24 L 89.3 31.1" />
+				<circle cx="73" cy="54" r="1.5" fill="currentColor" stroke="none" />
+				<circle cx="89" cy="54" r="1.5" fill="currentColor" stroke="none" />
+				<path d="M 79 60 L 81 61.5 L 83 60" />
+				<path d="M 67 70 V 76 C 67 79 70 80 72 79 C 74 78 75 76 75 74 V 70" />
+				<path d="M 87 70 V 74 C 87 76 88 78 90 79 C 92 80 95 79 95 76 V 70" />
+			</>
+		)
+	}
+</svg>
+
+<style>
+	.line-art {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.steam {
+			stroke-dasharray: 1;
+			animation: steam 5s ease-in-out infinite;
+		}
+
+		.steam-late {
+			animation-delay: -2s;
+		}
+
+		.eye {
+			transform-box: fill-box;
+			transform-origin: center;
+			animation: blink 6s infinite;
+		}
+	}
+
+	@keyframes blink {
+		0%,
+		88%,
+		92%,
+		96%,
+		100% {
+			transform: scaleY(1);
+		}
+		90%,
+		94% {
+			transform: scaleY(0.15);
+		}
+	}
+
+	@keyframes steam {
+		0% {
+			stroke-dashoffset: 1;
+			opacity: 0;
+		}
+		20%,
+		80% {
+			opacity: 1;
+		}
+		50% {
+			stroke-dashoffset: 0;
+		}
+		100% {
+			stroke-dashoffset: -1;
+			opacity: 0;
+		}
+	}
+</style>

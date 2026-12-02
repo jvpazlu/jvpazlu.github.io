@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import Prose from '../../components/Prose.astro';
+import TechList from '../../components/TechList.astro';
+import { render } from 'astro:content';
+import { entrySlug, getProjects } from '../../lib/content';
+
+const base = import.meta.env.BASE_URL;
+
+export async function getStaticPaths() {
+	const projetos = await getProjects();
+	return projetos.map((projeto) => ({
+		params: { slug: entrySlug(projeto) },
+		props: { projeto },
+	}));
+}
+
+const { projeto } = Astro.props;
+const { name, description, stack, repo } = projeto.data;
+const { Content } = await render(projeto);
+---
+
+<Base title={name} description={description}>
+	<main class="article">
+		<a class="back-link" href={`${base}projetos`}>← projetos</a>
+		<h1>{name}</h1>
+		{description && <p class="lead">{description}</p>}
+		<TechList items={stack} />
+
+		{
+			repo && (
+				<dl class="facts">
+					<div>
+						<dt>links</dt>
+						<dd class="fact-links">
+							<a href={repo} target="_blank" rel="noopener noreferrer">
+								repositório ↗
+							</a>
+						</dd>
+					</div>
+				</dl>
+			)
+		}
+
+		<Prose>
+			<Content />
+		</Prose>
+
+		<hr />
+		<a class="back-link" href={`${base}projetos`}>← todos os projetos</a>
+	</main>
+</Base>
+
+<style>
+	.article {
+		max-width: var(--measure-narrow);
+		padding-top: 3rem;
+	}
+
+	h1 {
+		margin: 0.5rem 0 0;
+	}
+
+	.lead {
+		margin: 0.5rem 0 0;
+		color: var(--muted);
+	}
+
+	.facts {
+		margin: 2rem 0 0;
+	}
+
+	.facts > div {
+		display: grid;
+		grid-template-columns: 5.5rem 1fr;
+		gap: 1.5rem;
+		padding-block: 0.75rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.facts dt {
+		color: var(--muted);
+		font-size: var(--fs-sm);
+	}
+
+	.facts dd {
+		margin: 0;
+	}
+
+	.fact-links {
+		display: flex;
+		gap: 1.5rem;
+		font-size: var(--fs-sm);
+	}
+
+	hr {
+		margin: 3rem 0 1.5rem;
+		border: none;
+		border-top: 1px solid var(--border);
+	}
+</style>

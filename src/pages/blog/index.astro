@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import Empty from '../../components/Empty.astro';
+import LineArt from '../../components/LineArt.astro';
+import TechList from '../../components/TechList.astro';
+import { entrySlug, formatDate, getPosts } from '../../lib/content';
+
+const base = import.meta.env.BASE_URL;
+
+const posts = await getPosts();
+---
+
+<Base title="blog">
+	<main>
+		<div class="page-head">
+			<div>
+				<a class="back-link" href={base}>← início</a>
+				<h1>Blog</h1>
+			</div>
+			<div class="page-art"><LineArt name="cat-book" /></div>
+		</div>
+		{
+			posts.length ? (
+				<ul class="list">
+					{posts.map((post) => (
+						<EntryRow label={formatDate(post.data.date)}>
+							<a class="link-title" href={`${base}blog/${entrySlug(post)}`}>
+								{post.data.title}
+							</a>
+							{post.data.book && <span class="meta">{post.data.book}</span>}
+							<TechList items={post.data.tags} plain />
+						</EntryRow>
+					))}
+				</ul>
+			) : (
+				<Empty text="ainda não há posts." />
+			)
+		}
+	</main>
+</Base>
+
+<style>
+	main {
+		padding-top: 3rem;
+	}
+
+	.page-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 2rem;
+	}
+
+	.page-art {
+		flex: none;
+		width: 7rem;
+		color: var(--fg);
+	}
+
+	@media (max-width: 40rem) {
+		.page-art {
+			width: 5.5rem;
+		}
+	}
+
+	.list {
+		margin: 2.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>

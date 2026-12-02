@@ -1,0 +1,578 @@
+---
+import Base from '../layouts/Base.astro';
+import { collections, type Field } from './collections.ts';
+
+const today = new Intl.DateTimeFormat('en-CA').format(new Date());
+const base = import.meta.env.BASE_URL;
+const entries = Object.entries(collections);
+
+function defaultValue(field: Field): string {
+	if (field.default === 'today') return today;
+	if (Array.isArray(field.default)) return field.default.join(',');
+	return field.default ?? '';
+}
+
+function inputType(field: Field) {
+	if (field.type === 'date') return 'date';
+	if (field.type === 'number') return 'number';
+	if (field.type === 'url') return 'url';
+	return 'text';
+}
+
+function options(field: Field) {
+	return (field.options ?? []).map((option: string | [string, string]) =>
+		Array.isArray(option)
+			? { value: option[0], label: option[1] }
+			: { value: option, label: option },
+	);
+}
+
+function selected(field: Field, value: string) {
+	const def = field.default ?? '';
+	const list = Array.isArray(def) ? def : String(def).split(',');
+	return list.map((item) => String(item).trim()).includes(value);
+}
+
+function isWide(field: Field) {
+	return field.type === 'textarea' || field.type === 'markdown';
+}
+---
+
+<Base title="editor">
+	<main
+		class="editor"
+		data-base={base}
+		data-collections={JSON.stringify(collections)}
+	>
+		<div class="head">
+			<h1>editor de conteúdo</h1>
+		</div>
+
+		<nav class="tabs" aria-label="coleção">
+			{
+				entries.map(([key, collection], index) => (
+					<button
+						type="button"
+						class="tab"
+						data-tab={key}
+						data-active={index === 0 ? '' : undefined}
+					>
+						{collection.tab}
+					</button>
+				))
+			}
+		</nav>
+
+		{
+			entries.map(([key, collection], index) => {
+				const front = collection.fields.filter((field) => field.inFrontmatter !== false);
+				const bodyField = collection.fields.find((field) => field.inFrontmatter === false);
+
+				return (
+					<form id={`form-${key}`} class="form" data-collection={key} hidden={index !== 0}>
+						<div class="grid">
+							{front.map((field: Field) => (
+								<>
+									{field.type === 'tags' ? (
+										<fieldset
+											class="field full"
+											data-tag-picker
+											data-when-field={field.when?.field}
+											data-when-equals={field.when?.equals}
+										>
+											<legend>
+												{field.label}
+												{field.required ? ' *' : ''}
+											</legend>
+
+											{options(field).length > 8 && (
+												<input
+													type="search"
+													class="tag-filter"
+													placeholder="filtrar…"
+													data-tag-filter
+													autocomplete="off"
+												/>
+											)}
+
+											<div class="chips">
+												{options(field).map(({ value, label }) => (
+													<label class="chip" data-label={label.toLowerCase()}>
+														<input
+															type="checkbox"
+															name={field.name}
+															value={value}
+															checked={selected(field, value)}
+														/>
+														<span>{label}</span>
+													</label>
+												))}
+											</div>
+
+											{field.hint && <small class="hint">{field.hint}</small>}
+										</fieldset>
+									) : (
+										<label
+											class:list={[
+												'field',
+												(isWide(field) || field.name === collection.slugFrom) && 'full',
+											]}
+											data-when-field={field.when?.field}
+											data-when-equals={field.when?.equals}
+										>
+											<span>
+												{field.label}
+												{field.required ? ' *' : ''}
+											</span>
+
+											{field.type === 'select' ? (
+												<select name={field.name} required={field.required}>
+													{!field.required && <option value="">—</option>}
+													{options(field).map(({ value, label }) => (
+														<option value={value} selected={selected(field, value)}>
+															{label}
+														</option>
+													))}
+												</select>
+											) : isWide(field) ? (
+												<textarea name={field.name} rows="4"></textarea>
+											) : (
+												<input
+													name={field.name}
+													type={inputType(field)}
+													required={field.required}
+													value={defaultValue(field)}
+													autocomplete="off"
+												/>
+											)}
+
+											{field.hint && <small class="hint">{field.hint}</small>}
+										</label>
+									)}
+
+								</>
+							))}
+
+							{bodyField && (
+								<label class="full">
+									<span>{bodyField.label}</span>
+									<textarea name={bodyField.name} rows="18" spellcheck="true"></textarea>
+								</label>
+							)}
+						</div>
+
+						<div class="actions">
+							<button type="submit">salvar {collection.label}</button>
+							<span class="status" role="status" aria-live="polite"></span>
+							<a class="open-link" hidden></a>
+						</div>
+					</form>
+				);
+			})
+		}
+	</main>
+</Base>
+
+<style>
+	.editor {
+		max-width: var(--measure);
+		padding-top: 3rem;
+		padding-bottom: 4rem;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: var(--fs-h2);
+		font-weight: 500;
+	}
+
+	.head {
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.head .meta {
+		margin: 0.5rem 0 0;
+	}
+
+	code {
+		padding: 0.1em 0.3em;
+		border-radius: 3px;
+		background: #151515;
+		font-size: 0.9em;
+	}
+
+	.tabs {
+		display: flex;
+		gap: 0.5rem;
+		margin-top: 1.5rem;
+	}
+
+	.tab {
+		padding: 0.4rem 0.8rem;
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--muted);
+		font-family: var(--font);
+		font-size: var(--fs-sm);
+		cursor: pointer;
+	}
+
+	.tab:hover,
+	.tab.active {
+		border-color: var(--link);
+		color: var(--fg);
+	}
+
+	.tab.active {
+		background: #151515;
+	}
+
+	.form {
+		margin-top: 1.5rem;
+	}
+
+	form[hidden],
+	.grid [hidden] {
+		display: none;
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.25rem;
+	}
+
+	label {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	label > span {
+		color: var(--muted);
+		font-size: var(--fs-sm);
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	fieldset.field {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	fieldset.field legend {
+		padding: 0;
+		color: var(--muted);
+		font-size: var(--fs-sm);
+	}
+
+	.tag-filter {
+		max-width: 16rem;
+		padding: 0.4rem 0.6rem;
+		font-size: var(--fs-sm);
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.chip {
+		position: relative;
+		display: inline-flex;
+		cursor: pointer;
+	}
+
+	.chip input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		border: 0;
+		clip-path: inset(50%);
+	}
+
+	.chip span {
+		padding: 0.3rem 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--muted);
+		font-size: var(--fs-sm);
+		line-height: 1.4;
+		transition: border-color 0.15s, color 0.15s, background 0.15s;
+	}
+
+	.chip:hover span {
+		border-color: var(--muted);
+		color: var(--fg);
+	}
+
+	.chip input:checked + span {
+		border-color: var(--link);
+		background: var(--link);
+		color: var(--bg);
+	}
+
+	.chip input:focus-visible + span {
+		outline: 2px solid var(--link);
+		outline-offset: 2px;
+	}
+
+	.chip[hidden] {
+		display: none;
+	}
+
+	.full {
+		grid-column: 1 / -1;
+	}
+
+	.hint {
+		color: var(--muted);
+		font-size: 0.75rem;
+	}
+
+	input,
+	select,
+	textarea {
+		width: 100%;
+		padding: 0.6rem 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		background: #111;
+		color: var(--fg);
+		font-family: var(--font);
+		font-size: var(--fs-base);
+		line-height: 1.5;
+	}
+
+	input[type='number'] {
+		appearance: textfield;
+	}
+
+	input[type='number']::-webkit-inner-spin-button,
+	input[type='number']::-webkit-outer-spin-button {
+		appearance: none;
+		margin: 0;
+	}
+
+	input:focus,
+	select:focus,
+	textarea:focus {
+		outline: none;
+		border-color: var(--link);
+	}
+
+	textarea {
+		resize: vertical;
+		font-size: var(--fs-sm);
+		line-height: 1.7;
+	}
+
+	select[multiple] {
+		padding: 0.35rem;
+	}
+
+	select[multiple] option {
+		padding: 0.25rem 0.4rem;
+		border-radius: 3px;
+	}
+
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-top: 1.5rem;
+	}
+
+	button[type='submit'] {
+		padding: 0.6rem 1.1rem;
+		border: 1px solid var(--link);
+		border-radius: 4px;
+		background: transparent;
+		color: var(--link);
+		font-family: var(--font);
+		font-size: var(--fs-base);
+		cursor: pointer;
+	}
+
+	button[type='submit']:hover:not(:disabled) {
+		background: var(--link);
+		color: var(--bg);
+	}
+
+	button[type='submit']:disabled {
+		opacity: 0.5;
+		cursor: progress;
+	}
+
+	.status {
+		font-size: var(--fs-sm);
+		color: var(--muted);
+	}
+
+	.status[data-kind='success'] {
+		color: #7ee0a1;
+	}
+
+	.status[data-kind='error'] {
+		color: #f58a8a;
+	}
+
+	.open-link {
+		font-size: var(--fs-sm);
+	}
+
+	.open-link[hidden] {
+		display: none;
+	}
+
+	@media (max-width: 40rem) {
+		.grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<script>
+	import type { CollectionDef } from './collections.ts';
+
+	type StatusKind = 'pending' | 'success' | 'error' | '';
+	type FormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+	interface SaveResponse {
+		ok?: boolean;
+		error?: string;
+		path?: string;
+		slug?: string;
+	}
+
+	const root = document.querySelector<HTMLElement>('main.editor');
+	const base = root?.dataset.base ?? '/';
+	const collections = JSON.parse(root?.dataset.collections ?? '{}') as Record<string, CollectionDef>;
+
+	const forms = Array.from(document.querySelectorAll<HTMLFormElement>('form[data-collection]'));
+	const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab'));
+
+	function setStatus(el: HTMLElement | null, message: string, kind: StatusKind) {
+		if (!el) return;
+		el.textContent = message;
+		el.dataset.kind = kind;
+	}
+
+	function activate(key: string | undefined) {
+		tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === key));
+		forms.forEach((form) => {
+			form.hidden = form.dataset.collection !== key;
+		});
+	}
+
+	tabs.forEach((tab) => tab.addEventListener('click', () => activate(tab.dataset.tab)));
+	activate(tabs[0]?.dataset.tab);
+
+	forms.forEach((form) => {
+		const collectionKey = form.dataset.collection;
+		const def = collectionKey ? collections[collectionKey] : undefined;
+		if (!def || !collectionKey) return;
+
+		const syncWhen = () => {
+			form.querySelectorAll<HTMLElement>('[data-when-field]').forEach((el) => {
+				const field = el.dataset.whenField;
+				if (!field) return;
+				const source = form.querySelector<FormControl>(`[name="${field}"]`);
+				el.hidden = !source || source.value !== el.dataset.whenEquals;
+			});
+		};
+
+		form.addEventListener('input', syncWhen);
+		form.addEventListener('change', syncWhen);
+		syncWhen();
+
+		const tagFilters = Array.from(
+			form.querySelectorAll<HTMLInputElement>('[data-tag-filter]'),
+		);
+
+		tagFilters.forEach((filter) => {
+			const picker = filter.closest('[data-tag-picker]') as HTMLElement | null;
+			const chips = Array.from(picker?.querySelectorAll<HTMLElement>('.chip') ?? []);
+			const apply = () => {
+				const query = filter.value.trim().toLowerCase();
+				chips.forEach((chip) => {
+					chip.hidden = query !== '' && !(chip.dataset.label ?? '').includes(query);
+				});
+			};
+			filter.addEventListener('input', apply);
+			apply();
+		});
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+
+			const status = form.querySelector<HTMLElement>('.status');
+			const openLink = form.querySelector<HTMLAnchorElement>('.open-link');
+			const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+			if (openLink) openLink.hidden = true;
+			if (button) button.disabled = true;
+			setStatus(status, 'salvando…', 'pending');
+
+			const payload: Record<string, string | string[]> = {};
+			for (const field of def.fields) {
+				if (field.type === 'tags') {
+					payload[field.name] = Array.from(
+						form.querySelectorAll<HTMLInputElement>(`input[name="${field.name}"]:checked`),
+						(input) => input.value,
+					);
+					continue;
+				}
+				const el = form.querySelector<FormControl>(`[name="${field.name}"]`);
+				if (!el) continue;
+				payload[field.name] = el.value;
+			}
+			try {
+				const response = await fetch(`${base}api/dev-editor/${collectionKey}`, {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify(payload),
+				});
+				const result = (await response.json().catch(() => ({}))) as SaveResponse;
+
+				if (!response.ok || !result.ok) {
+					setStatus(status, result.error || `erro ${response.status}`, 'error');
+					return;
+				}
+
+				setStatus(status, `salvo em ${result.path ?? ''}`, 'success');
+
+				if (def.urlPrefix && openLink && result.slug) {
+					const url = `${base}${def.urlPrefix}/${result.slug}`;
+					openLink.href = url;
+					openLink.textContent = `abrir ${url} →`;
+					openLink.hidden = false;
+				}
+
+				form.reset();
+				syncWhen();
+				tagFilters.forEach((filter) => {
+					filter.value = '';
+					filter.dispatchEvent(new Event('input'));
+				});
+				form.querySelector<HTMLElement>('input, textarea, select')?.focus();
+			} catch {
+				setStatus(status, 'falha de rede ao salvar', 'error');
+			} finally {
+				if (button) button.disabled = false;
+			}
+		});
+	});
+</script>

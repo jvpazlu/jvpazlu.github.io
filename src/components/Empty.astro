@@ -1,0 +1,16 @@
+---
+interface Props {
+	text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<p class="empty">{text}</p>
+
+<style>
+	.empty {
+		margin: 2.5rem 0 0;
+		color: var(--muted);
+	}
+</style>

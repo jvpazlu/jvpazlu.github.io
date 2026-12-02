@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import fontUrl from '../assets/fonts/jetbrains-mono.woff2?url';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title,
+	description = 'Portfólio e blog de João Vitor Pazinato Lucas, desenvolvedor full stack.',
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<html lang="pt-br">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+		<link rel="icon" href={`${base}favicon.ico`} />
+		<link
+			rel="preload"
+			href={fontUrl}
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<title>{title ? `${title} · joão` : 'joão'}</title>
+	</head>
+	<body>
+		<div class="container">
+			<Header />
+			<slot />
+			<Footer />
+		</div>
+	</body>
+</html>
+
+<style>
+	.container {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100dvh;
+		width: 100%;
+		max-width: calc(var(--measure) + var(--gutter) * 2);
+		margin-inline: auto;
+		padding-inline: var(--gutter);
+	}
+
+	.container :global(main) {
+		flex: 1;
+	}
+</style>

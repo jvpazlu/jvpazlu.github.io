@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryRow from '../components/EntryRow.astro';
+import Empty from '../components/Empty.astro';
+import LineArt from '../components/LineArt.astro';
+import TechList from '../components/TechList.astro';
+import { entrySlug, formatDate, getPosts, getProjects } from '../lib/content';
+
+const base = import.meta.env.BASE_URL;
+
+const projetos = (await getProjects())
+	.slice(0, 3)
+	.map((projeto) => ({
+		ano: String(projeto.data.year),
+		nome: projeto.data.name,
+		desc: projeto.data.description ?? '',
+		stack: projeto.data.stack,
+		href: `projetos/${entrySlug(projeto)}`,
+	}));
+
+const escritos = (await getPosts())
+	.slice(0, 5)
+	.map((post) => ({
+		data: formatDate(post.data.date),
+		titulo: post.data.title,
+		livro: post.data.book ?? '',
+		tags: post.data.tags,
+		href: `blog/${entrySlug(post)}`,
+	}));
+---
+
+<Base title="início">
+	<main>
+		<section class="intro">
+			<div class="intro-copy">
+				<h1>João Vitor Pazinato Lucas</h1>
+				<p class="role">Desenvolvedor full stack</p>
+				<p class="bio">
+					Olá 👋, bem-vindo ao meu espaço para portfólio e posts!
+				</p>
+				<ul class="links">
+					<li>
+						<a href="https://github.com/jvpazlu" target="_blank" rel="noopener noreferrer">github ↗</a>
+					</li>
+					<li>
+						<a href="https://www.linkedin.com/in/joão-vitor-pazinato-lucas/" target="_blank" rel="noopener noreferrer">linkedin ↗</a>
+					</li>
+					<li>
+						<a href="mailto:joaopzl.dev@gmail.com">e-mail</a>
+					</li>
+				</ul>
+			</div>
+			<div class="intro-art">
+				<LineArt name="cat-coffee" />
+			</div>
+		</section>
+
+		<section class="section">
+			<div class="section-head">
+				<h2>projetos</h2>
+				<a href={base + 'projetos'}>ver todos →</a>
+			</div>
+			{
+				projetos.length ? (
+					<ul class="list">
+						{projetos.map(({ ano, nome, desc, stack, href }) => (
+							<EntryRow label={ano}>
+								<a class="link-title" href={base + href}>{nome}</a>
+								{desc && <p class="desc">{desc}</p>}
+								<TechList items={stack} />
+							</EntryRow>
+						))}
+					</ul>
+				) : (
+					<Empty text="em breve." />
+				)
+			}
+		</section>
+
+		<section class="section">
+			<div class="section-head">
+				<h2>escritos recentes</h2>
+				<a href={base + 'blog'}>ver o blog →</a>
+			</div>
+			{
+				escritos.length ? (
+					<ul class="list">
+						{escritos.map(({ data, titulo, livro, tags, href }) => (
+							<EntryRow label={data}>
+								<a class="link-title" href={base + href}>{titulo}</a>
+								{livro && <span class="meta">{livro}</span>}
+								<TechList items={tags} plain />
+							</EntryRow>
+						))}
+					</ul>
+				) : (
+					<Empty text="em breve." />
+				)
+			}
+		</section>
+	</main>
+</Base>
+
+<style>
+	main {
+		padding-top: 4rem;
+	}
+
+	.intro {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 2rem;
+	}
+
+	.intro-copy {
+		min-width: 0;
+	}
+
+	.intro-art {
+		flex: none;
+		width: 10rem;
+		color: var(--fg);
+	}
+
+	h1 {
+		font-size: var(--fs-h1);
+		line-height: 1.1;
+		text-wrap: balance;
+	}
+
+	.role {
+		margin: 0;
+		color: var(--muted);
+	}
+
+	.bio {
+		max-width: 34rem;
+		margin: 1.5rem 0 0;
+		text-wrap: pretty;
+	}
+
+	.links {
+		display: flex;
+		gap: 1.5rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.section {
+		margin-top: 5rem;
+	}
+
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.section-head h2 {
+		margin: 0;
+		color: var(--muted);
+		font-size: var(--fs-sm);
+		font-weight: normal;
+	}
+
+	.section-head a {
+		font-size: var(--fs-sm);
+	}
+
+	.section :global(.empty) {
+		margin-top: 1.5rem;
+	}
+
+	.list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.desc {
+		margin: 0;
+		font-size: var(--fs-sm);
+	}
+
+	@media (max-width: 40rem) {
+		.intro {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.intro-art {
+			width: 8rem;
+		}
+
+		h1 {
+			font-size: 2rem;
+		}
+	}
+</style>

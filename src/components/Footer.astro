@@ -1,0 +1,23 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+	<p>por joão =)</p>
+	<p>@{year}</p>
+</footer>
+
+<style>
+	.footer {
+		display: flex;
+		justify-content: space-between;
+		margin-top: 5rem;
+		padding-block: 1.25rem 0;
+		color: var(--muted);
+		font-size: var(--fs-sm);
+	}
+
+	p {
+		margin: 0;
+	}
+</style>

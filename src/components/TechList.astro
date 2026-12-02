@@ -1,0 +1,33 @@
+---
+import TechTag from './TechTag.astro';
+
+interface Props {
+	items: string[];
+	plain?: boolean;
+}
+
+const { items, plain = false } = Astro.props;
+---
+
+{
+	items.length > 0 && (
+		<ul class="tech-list">
+			{items.map((item) => (
+				<li>
+					<TechTag name={item} plain={plain} />
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	.tech-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin: 0.25rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>

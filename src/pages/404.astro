@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import gato from '../assets/gifs/gato-404.webp?url';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title="404">
+<main class="not-found">
+	<div class="inner">
+		<div class="copy">
+			<p class="code">404</p>
+			<h1>Página não encontrada</h1>
+			<p>O endereço que você abriu não existe ou mudou de lugar.</p>
+			<p class="back-row"><a href={base}>← voltar para o início</a></p>
+		</div>
+		<img
+			class="cat"
+			src={gato}
+			alt=""
+			width="500"
+			height="500"
+			decoding="async"
+		/>
+	</div>
+</main>
+</Base>
+
+<style>
+	.not-found {
+		padding-block: 6rem 4rem;
+	}
+
+	.inner {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 2rem;
+	}
+
+	.copy {
+		max-width: 40rem;
+	}
+
+	.cat {
+		flex: none;
+		width: 20rem;
+		height: auto;
+	}
+
+	.code {
+		margin: 0;
+		color: var(--muted);
+		font-size: var(--fs-sm);
+	}
+
+	p {
+		margin: 1rem 0 0;
+	}
+
+	.back-row {
+		margin-top: 2rem;
+	}
+
+	@media (max-width: 40rem) {
+		.inner {
+			flex-direction: column;
+		}
+
+		.cat {
+			align-self: center;
+			width: 100%;
+			max-width: 20rem;
+		}
+	}
+</style>
