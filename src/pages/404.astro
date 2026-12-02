@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import gato from '../assets/gifs/gato-404.webp?url';
+import LineArt from '../components/LineArt.astro';
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -14,14 +14,7 @@ const base = import.meta.env.BASE_URL;
 			<p>O endereço que você abriu não existe ou mudou de lugar.</p>
 			<p class="back-row"><a href={base}>← voltar para o início</a></p>
 		</div>
-		<img
-			class="cat"
-			src={gato}
-			alt=""
-			width="500"
-			height="500"
-			decoding="async"
-		/>
+		<div class="cat"><LineArt name="cat-error" /></div>
 	</div>
 </main>
 </Base>
@@ -45,7 +38,7 @@ const base = import.meta.env.BASE_URL;
 	.cat {
 		flex: none;
 		width: 20rem;
-		height: auto;
+		color: var(--fg);
 	}
 
 	.code {
